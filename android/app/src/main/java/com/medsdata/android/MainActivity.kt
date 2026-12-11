@@ -40,7 +40,7 @@ private fun MedsApp(api: Api) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val permission = Manifest.permission.ACCESS_LOCAL_NETWORK
-    val needsLocalPermission = BuildConfig.FLAVOR == "dev" && Build.VERSION.SDK_INT >= 37
+    val needsLocalPermission = Build.VERSION.SDK_INT >= 37
     var localAccess by remember { mutableStateOf(!needsLocalPermission || context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) }
     val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         localAccess = granted
@@ -55,7 +55,7 @@ private fun MedsApp(api: Api) {
                 ElevatedCard {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("连接家庭网络", style = MaterialTheme.typography.headlineSmall)
-                        Text("Android 17 需要允许“附近设备”或“本地网络”权限，才能连接电脑上的开发后端。")
+                        Text("Android 17 需要允许“附近设备”或“本地网络”权限，才能连接局域网中的家庭服务。")
                         Button(onClick = { permissionRequest.launch(permission) }) { Text("允许本地网络访问") }
                         Text("若系统不再弹出授权窗口，请到系统设置中的本应用权限页开启。", style = MaterialTheme.typography.bodySmall)
                     }
@@ -84,7 +84,7 @@ private fun MedsApp(api: Api) {
                         ElevatedCard {
                             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text("配置服务地址", style = MaterialTheme.typography.headlineSmall)
-                                Text("首次使用请在右上角“配置”中填写正式服务的 HTTPS 地址。")
+                                Text("首次使用请在右上角“配置”中填写服务的 HTTP 或 HTTPS 地址。")
                                 Button(onClick = { settings = true }) { Text("打开配置") }
                             }
                         }
@@ -109,7 +109,7 @@ internal fun ServerDialog(api: Api, snackbar: SnackbarHostState, close: () -> Un
     val scope = rememberCoroutineScope()
     AlertDialog(onDismissRequest = close, title = { Text("服务配置") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (BuildConfig.FLAVOR == "prod") "请填写正式服务的 HTTPS 地址。" else "手机和开发电脑需能相互访问。请填写电脑的局域网地址，端口为后端实际端口。", style = MaterialTheme.typography.bodySmall)
+            Text(if (BuildConfig.FLAVOR == "prod") "请填写服务的 HTTP 或 HTTPS 地址；局域网 HTTP 服务也可使用。" else "手机和开发电脑需能相互访问。请填写电脑的局域网地址，端口为后端实际端口。", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(url, { url = it }, label = { Text("API 地址") }, singleLine = true)
             OutlinedTextField(entry, { entry = it }, label = { Text("门禁入口路径（如已启用）") }, singleLine = true)
             if (BuildConfig.FLAVOR == "dev") Text("当前为 dev 测试环境", style = MaterialTheme.typography.labelMedium)
@@ -117,7 +117,7 @@ internal fun ServerDialog(api: Api, snackbar: SnackbarHostState, close: () -> Un
     }, confirmButton = {
         TextButton(onClick = {
             try {
-                require(url.startsWith("https://") || (BuildConfig.FLAVOR == "dev" && url.startsWith("http://"))) { "地址格式不正确" }
+                serverUrl(url)
                 api.baseUrl = url
                 api.gateEntry = entry
                 scope.launch {

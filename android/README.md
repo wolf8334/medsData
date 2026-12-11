@@ -31,16 +31,16 @@
 
 ## 开发环境地址与门禁
 
-- `config/dev.properties`：构建时写入 dev 地址。本机当前为 `http://192.168.4.201:8088/`。局域网 IP 变更时修改此文件并重建，也可在 dev 应用的“服务器”页面修改地址。
-- `config/prod.properties`：生产地址占位为 `https://example.invalid/`。正式发布前才填写真实 HTTPS 地址。
+- `config/dev.properties`：构建时写入 dev 地址。本机当前为 `http://192.168.4.201:8088/`。局域网 IP 变更时修改此文件并重建，也可在 dev 应用的“配置”页面修改地址。
+- `config/prod.properties`：生产地址占位为 `https://example.invalid/`，仅用于提示尚未配置；正式版可在应用内填写实际 HTTP 或 HTTPS 地址。
 - 本地忽略 Git 的 `config/dev.local.properties` 可设 `gateEntry=...`，构建时写入 dev 包。客户端首次收到门禁 404 时自动获取 Cookie 并重试；会话失效时同样处理。若本地没有此文件，可在“配置”页面输入入口路径。
-- dev 包名为 `com.medsdata.android.dev`，与未来 prod 包分离，避免测试数据与正式数据混用。dev 构建允许本地 HTTP；prod 仅允许 HTTPS。
+- dev 包名为 `com.medsdata.android.dev`，与 prod 包分离，避免测试数据与正式数据混用。两个版本均支持 HTTP 和 HTTPS 服务地址。
 
 手机需要与开发电脑处于可互访的局域网。本机测试期间有名为 `MedsData Android Dev 8088` 的 Windows 防火墙规则，仅放行 `192.168.4.0/24` 到 `192.168.4.201:8088` 的入站连接。测试结束后可在管理员 PowerShell 执行 `Remove-NetFirewallRule -DisplayName 'MedsData Android Dev 8088'`。如果电脑局域网 IP 改变，须同步更新 dev 地址和规则。
 
-**Android 17 局域网权限：**dev 包首次启动会请求“本地网络/附近设备”权限；请允许后再加载页面。若曾拒绝，可在应用内点“允许本地网络访问”，或到系统设置的“家庭用药”应用权限页开启。目标 API 37 的应用缺少此权限时，即使手机浏览器能打开后端，应用连接局域网仍可能超时。顶部栏已延伸到状态栏，并与页面使用同一背景色。修复记录见 [2026-12-11-Android17局域网权限与状态栏修复记录.md](docs/2026-12-11-Android17局域网权限与状态栏修复记录.md)。
+**Android 17 局域网权限：**dev 和 prod 包首次启动会请求“本地网络/附近设备”权限；连接局域网中的 HTTP 服务时请允许。若曾拒绝，可在应用内点“允许本地网络访问”，或到系统设置的“家庭用药”应用权限页开启。目标 API 37 的应用缺少此权限时，即使手机浏览器能打开后端，应用连接局域网仍可能超时。顶部栏已延伸到状态栏，并与页面使用同一背景色。修复记录见 [2026-12-11-Android17局域网权限与状态栏修复记录.md](docs/2026-12-11-Android17局域网权限与状态栏修复记录.md)。
 
-应用启动图标使用兹白卡通头像的 Android 自适应图标，前景图位于 `app/src/main/res/drawable-nodpi/zibai_foreground.png`。当前正式包版本为 `1.0.1`；此前 dev 测试包为 `0.2.3-dev`。图标更新记录见 [2026-12-11-兹白卡通图标与联调包更新记录.md](docs/2026-12-11-兹白卡通图标与联调包更新记录.md)，服药时间、历史排序及状态栏修改见 [2026-12-11-服药时间历史排序与状态栏修复记录.md](docs/2026-12-11-服药时间历史排序与状态栏修复记录.md)。正式包初始化见 [2026-12-11-正式版签名与时间控件交付记录.md](docs/2026-12-11-正式版签名与时间控件交付记录.md)，库存可用天数见 [库存可用天数开发与验证记录](../docs/2026-12-11-库存可用天数开发与验证记录.md)。
+应用启动图标使用兹白卡通头像的 Android 自适应图标，前景图位于 `app/src/main/res/drawable-nodpi/zibai_foreground.png`。当前正式包版本为 `1.0.2`；此前 dev 测试包为 `0.2.3-dev`。图标更新记录见 [2026-12-11-兹白卡通图标与联调包更新记录.md](docs/2026-12-11-兹白卡通图标与联调包更新记录.md)，服药时间、历史排序及状态栏修改见 [2026-12-11-服药时间历史排序与状态栏修复记录.md](docs/2026-12-11-服药时间历史排序与状态栏修复记录.md)。正式包初始化见 [2026-12-11-正式版签名与时间控件交付记录.md](docs/2026-12-11-正式版签名与时间控件交付记录.md)，库存可用天数见 [库存可用天数开发与验证记录](../docs/2026-12-11-库存可用天数开发与验证记录.md)。HTTP 修复见 [2026-12-11-正式版HTTP局域网支持修复记录.md](docs/2026-12-11-正式版HTTP局域网支持修复记录.md)。
 
 ## 构建与签名
 
@@ -52,7 +52,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-dev-release.ps1
 
 输出：`C:\Users\Administrator\IdeaProjects\medsData\android\app\build\outputs\apk\dev\release\app-dev-release.apk`。此包使用本地测试密钥签名，可安装；测试密钥和口令存放在忽略 Git 的 `.signing/`，不能作为正式生产签名。`build-debug.ps1` 可构建开发调试包。
 
-正式包首次启动时，在右上角“配置”中填写 HTTPS 服务地址，必要时填写门禁入口路径。`config/prod.properties` 保留 `https://example.invalid/` 作为未配置默认值；它不对应真实服务器，不会自动连接正式数据。若希望预置正式地址，也可在构建前修改该文件。正式包使用忽略 Git 的 `.signing/prod-release.jks` 和 `.signing/prod-release.properties` 中的独立签名密钥；属性文件包含 `storePassword`、`keyAlias`、`keyPassword`。在 `android/` 目录执行：
+正式包首次启动时，在右上角“配置”中填写实际 HTTP 或 HTTPS 服务地址，必要时填写门禁入口路径。`config/prod.properties` 保留 `https://example.invalid/` 作为未配置默认值；它不对应真实服务器，不会自动连接正式数据。若希望预置正式地址，也可在构建前修改该文件。正式包使用忽略 Git 的 `.signing/prod-release.jks` 和 `.signing/prod-release.properties` 中的独立签名密钥；属性文件包含 `storePassword`、`keyAlias`、`keyPassword`。在 `android/` 目录执行：
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-prod-release.ps1
@@ -92,4 +92,4 @@ android/
 
 已完成 devDebug 与 devRelease Gradle 构建、Release 签名校验、APK 包信息校验；本地后端测试库接口联调覆盖服药记录与库存回补、重复记录校验、记录编辑、月历、方案版本、药品/用药人维护、库存入库/减少/盘点与流水。实测证据见 [2026-12-11-原生业务开发与联调记录.md](docs/2026-12-11-原生业务开发与联调记录.md)。
 
-此前 dev 版本已由用户在 Android 17 真机验收主要功能和显示。正式版使用日期、时间选择控件，且首次启动要求用户在“配置”中填写 HTTPS 地址；用户配置前不会访问正式环境。当前 `1.0.1` 新增库存可用天数，按今日生效方案的早晚用量合计估算每种药的完整天数，个人天数取最短值；不预测后续方案变更。正式服务连通性和新版真机显示仍待用户验收，不操作正式环境数据。
+此前 dev 版本已由用户在 Android 17 真机验收主要功能和显示。正式版使用日期、时间选择控件，且首次启动要求用户在“配置”中填写服务地址；用户配置前不会访问正式环境。`1.0.1` 新增库存可用天数，按今日生效方案的早晚用量合计估算每种药的完整天数，个人天数取最短值；`1.0.2` 恢复正式版 HTTP 局域网支持。正式服务连通性和新版真机显示仍待用户验收，不操作正式环境数据。

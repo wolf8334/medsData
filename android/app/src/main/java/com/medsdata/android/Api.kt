@@ -9,6 +9,7 @@ import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
 import java.net.HttpURLConnection
+import java.net.MalformedURLException
 import java.net.URL
 import java.net.URLEncoder
 
@@ -19,6 +20,14 @@ internal fun JSONObject.obj(key: String) = optJSONObject(key) ?: JSONObject()
 internal fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 internal fun JSONObject.array(key: String) = optJSONArray(key)?.objects().orEmpty()
 internal fun query(value: String) = URLEncoder.encode(value, "UTF-8")
+internal fun serverUrl(value: String): URL = try {
+    URL(value.trim()).also {
+        require(it.protocol == "http" || it.protocol == "https") { "地址须以 http:// 或 https:// 开头" }
+        require(it.host.isNotBlank()) { "请填写服务器地址" }
+    }
+} catch (_: MalformedURLException) {
+    throw IllegalArgumentException("地址须以 http:// 或 https:// 开头")
+}
 
 internal class Api(context: Context) {
     private val prefs = context.getSharedPreferences("server", Context.MODE_PRIVATE)
@@ -56,9 +65,7 @@ internal class Api(context: Context) {
 
     private fun raw(method: String, path: String, body: JSONObject?, expectJson: Boolean): String {
         val root = baseUrl
-        val uri = URL(root)
-        if (uri.protocol != "https" && !(BuildConfig.FLAVOR == "dev" && uri.protocol == "http"))
-            throw IllegalArgumentException("服务器地址须使用 HTTPS；dev 环境可使用 HTTP")
+        serverUrl(root)
         val connection = URL(root + path).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method

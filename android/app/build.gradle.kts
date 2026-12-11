@@ -26,8 +26,8 @@ android {
         applicationId = "com.medsdata.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.0.1"
+        versionCode = 7
+        versionName = "1.0.2"
     }
     signingConfigs {
         create("devTest") {
@@ -62,7 +62,7 @@ android {
             dimension = "environment"
             buildConfigField("String", "API_BASE_URL", "\"${apiUrl("prod")}\"")
             buildConfigField("String", "GATE_ENTRY", "\"\"")
-            manifestPlaceholders["cleartext"] = "false"
+            manifestPlaceholders["cleartext"] = "true"
             signingConfig = signingConfigs.getByName("production")
         }
     }
