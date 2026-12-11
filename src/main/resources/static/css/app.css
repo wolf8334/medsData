@@ -43,6 +43,13 @@ th{color:var(--muted);font-weight:600;font-size:13px;background:#fafbfc}
 .tag-orange{color:var(--orange);border-color:#f0d9a8;background:#fdf6e6}
 .tag-red{color:var(--red);border-color:#e6b0aa;background:#fdeceb}
 .tag-grey{color:var(--muted)}
+.coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.coverage-person{border:1px solid var(--border);border-radius:10px;padding:14px;background:#fafbfc}
+.coverage-person h3{margin:0 0 8px}
+.coverage-days{font-size:26px;font-weight:700;color:var(--primary);line-height:1.2}
+.coverage-person ul{list-style:none;margin:10px 0 0;padding:0}
+.coverage-person li{padding:7px 0;border-top:1px solid var(--border);font-size:14px}
+.coverage-person li:first-child{border-top:0}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cal-title{font-weight:600}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}

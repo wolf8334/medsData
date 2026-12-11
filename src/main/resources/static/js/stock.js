@@ -40,7 +40,32 @@ async function load() {
   sel.value = current;
   sel.onchange = loadLogs;
 
+  await loadCoverage();
   await loadLogs();
+}
+
+async function loadCoverage() {
+  const container = document.getElementById('coverage-list');
+  try {
+    const coverage = await Api.get('/api/stocks/coverage');
+    if (!coverage.persons.length) {
+      container.innerHTML = '<p class="empty">暂无启用的用药人。</p>';
+      return;
+    }
+    container.innerHTML = coverage.persons.map(p => {
+      const days = p.days == null ? esc(p.reason || '无法估算') : esc(String(p.days)) + ' 天';
+      const drugs = p.drugs.map(d => '<li><strong>' + esc(d.drugName) + '</strong>：' +
+        (d.days == null ? esc(d.reason || '无法估算') : esc(String(d.days)) + ' 天') +
+        '<br><span class="muted">现有 ' + esc(String(d.quantity)) + ' ' + esc(d.unit) +
+        ' · 每天 ' + esc(String(d.dailyDose)) + ' ' + esc(d.unit) + '</span></li>').join('');
+      return '<div class="coverage-person"><h3>' + esc(p.personName) + '</h3>' +
+        '<div class="coverage-days">' + days + '</div>' +
+        (p.days == null && p.drugs.length ? '<p class="muted">' + esc(p.reason) + '</p>' : '') +
+        (drugs ? '<ul>' + drugs + '</ul>' : '') + '</div>';
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<p class="empty">用药天数加载失败：' + esc(e.message) + '</p>';
+  }
 }
 
 async function loadLogs() {

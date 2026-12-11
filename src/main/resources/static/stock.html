@@ -24,7 +24,11 @@
 </header>
 <main class="wrap">
   <div class="card">
-    <div class="row"><h2>当前库存</h2><span class="muted">库存与用药方案独立，暂不自动扣库存</span></div>
+    <div class="row"><h2>按当前用法还能吃几天</h2><span class="muted">按当前生效方案的早晚用量合计，取可维持完整天数；不预测方案变更</span></div>
+    <div id="coverage-list" class="coverage-grid"><p class="muted">正在计算...</p></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>当前库存</h2><span class="muted">服药记录按方案自动扣减库存</span></div>
     <div class="table-scroll">
       <table id="stock-table">
         <thead><tr><th>药品</th><th>规格</th><th>当前库存</th><th>最低库存</th><th>操作</th></tr></thead>

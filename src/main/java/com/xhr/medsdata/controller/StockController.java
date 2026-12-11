@@ -2,7 +2,9 @@ package com.xhr.medsdata.controller;
 
 import com.xhr.medsdata.common.ApiResponse;
 import com.xhr.medsdata.domain.StockLog;
+import com.xhr.medsdata.domain.StockCoverageView;
 import com.xhr.medsdata.domain.StockView;
+import com.xhr.medsdata.service.StockCoverageService;
 import com.xhr.medsdata.dto.Requests.StockOpReq;
 import com.xhr.medsdata.service.StockService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,14 +21,21 @@ import java.util.List;
 public class StockController {
 
     private final StockService stockService;
+    private final StockCoverageService coverageService;
 
-    public StockController(StockService stockService) {
+    public StockController(StockService stockService, StockCoverageService coverageService) {
         this.stockService = stockService;
+        this.coverageService = coverageService;
     }
 
     @GetMapping
     public ApiResponse<List<StockView>> list() {
         return ApiResponse.ok(stockService.list());
+    }
+
+    @GetMapping("/coverage")
+    public ApiResponse<StockCoverageView> coverage() {
+        return ApiResponse.ok(coverageService.current());
     }
 
     @GetMapping("/low-stock")
