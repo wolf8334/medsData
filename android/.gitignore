@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+.gradle-home/
+.toolchain/
+.signing/
+.test-db/
+.reference/
+config/dev.local.properties
+.wrapper-init/
